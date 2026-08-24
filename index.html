@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DulceSuerte - Pida la suya</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body { min-height: 100vh; background: #FCE4EC; font-family: 'Quicksand', sans-serif; color: #4A154B; display: flex; flex-direction: column; align-items: center; }
+    
+    /* Header superior */
+    .top-header { width: 100%; max-width: 500px; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; background: #FCE4EC; position: sticky; top: 0; z-index: 100; }
+    .brand-logo { font-family: 'Fredoka One', cursive; font-size: 1.8rem; color: #8E24AA; text-decoration: none; }
+    .btn-menu-trigger { background: #E91E63; color: #FFF; border: none; font-family: 'Fredoka One', cursive; padding: 8px 18px; border-radius: 20px; font-size: 1rem; cursor: pointer; box-shadow: 0 4px 10px rgba(233,30,99,0.3); }
+
+    .main-container { width: 100%; max-width: 500px; padding: 10px 20px 100px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+
+    /* Ilustración Capibara Interactiva (Sin trébol) */
+    .capy-hero { position: relative; width: 220px; height: 220px; background: #F8BBD0; border-radius: 50%; border: 6px solid #E91E63; display: flex; align-items: center; justify-content: center; margin: 15px 0 10px; box-shadow: 0 8px 20px rgba(233,30,99,0.2); cursor: pointer; transition: transform 0.1s; }
+    .capy-hero:active { transform: scale(0.96); }
+    
+    .capy-wrapper { position: relative; width: 140px; height: 140px; pointer-events: none; }
+    .capy-head { position: absolute; width: 120px; height: 95px; background: linear-gradient(145deg, #A0522D, #6B3A1E); border-radius: 35px 35px 25px 25px; top: 25px; left: 10px; border: 3px solid #4A2511; box-shadow: 0 5px 10px rgba(0,0,0,0.2); }
+    .capy-ear { position: absolute; width: 16px; height: 16px; background: #6B3A1E; border-radius: 50%; top: 16px; border: 2px solid #4A2511; z-index: 5; }
+    .capy-ear.left { left: 12px; } 
+    .capy-ear.right { right: 12px; }
+    
+    .capy-eye { position: absolute; width: 14px; height: 16px; background: #000; border-radius: 50%; top: 28px; overflow: hidden; animation: blinkAndLook 4s infinite; }
+    .capy-eye.left { left: 26px; } 
+    .capy-eye.right { right: 26px; }
+    .capy-eye::after { content: ''; position: absolute; top: 2px; left: 3px; width: 5px; height: 5px; background: #FFF; border-radius: 50%; }
+
+    @keyframes blinkAndLook {
+      0%, 45%, 55%, 100% { transform: scaleY(1) translateX(0); }
+      48%, 52% { transform: scaleY(0.1); }
+      70% { transform: scaleY(1) translateX(-2px); }
+      85% { transform: scaleY(1) translateX(2px); }
+    }
+
+    .capy-snout { position: absolute; width: 64px; height: 40px; background: linear-gradient(145deg, #8B4513, #52280B); border-radius: 16px; top: 45px; left: 28px; border: 2px solid #361907; }
+    .capy-nose { position: absolute; width: 18px; height: 9px; background: #221108; border-radius: 8px; top: 6px; left: 23px; }
+
+    .capy-speech { background: #FFF; border: 2px solid #E91E63; border-radius: 15px; padding: 8px 15px; font-size: 0.85rem; font-weight: 700; color: #8E24AA; margin-bottom: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); min-height: 48px; display: flex; align-items: center; justify-content: center; }
+
+    .subtitle-pida { font-size: 0.95rem; font-weight: 700; color: #C2185B; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 2px; }
+    
+    /* Título con trébol DORADO sobre la última 'a' */
+    .main-title { font-family: 'Fredoka One', cursive; font-size: 3rem; color: #4A154B; line-height: 1; margin-bottom: 12px; position: relative; display: inline-block; }
+    .title-clover { position: absolute; top: -14px; right: 2px; font-size: 1.2rem; filter: drop-shadow(0 0 5px #FFD700) drop-shadow(0 2px 4px rgba(0,0,0,0.2)); animation: floatClover 3s ease-in-out infinite; }
+    @keyframes floatClover { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-6px) rotate(10deg); } }
+
+    .price-tag { background: #F48FB1; color: #4A154B; font-family: 'Fredoka One', cursive; font-size: 2.2rem; display: inline-block; padding: 6px 28px; border-radius: 20px; border: 3px solid #4A154B; box-shadow: 4px 4px 0px #4A154B; margin-bottom: 15px; }
+    .description-text { font-size: 1rem; color: #6A1B9A; line-height: 1.4; margin-bottom: 15px; font-weight: 600; }
+
+    .badges-wrapper { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 25px; }
+    .badge-item { background: #FFF; border: 2px solid #8E24AA; color: #8E24AA; font-weight: 700; padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; }
+
+    .qty-selector { display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 20px; }
+    .btn-qty { width: 45px; height: 45px; border-radius: 50%; background: #F48FB1; border: 2px solid #4A154B; font-family: 'Fredoka One', cursive; font-size: 1.8rem; color: #4A154B; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 2px 2px 0px #4A154B; }
+    .qty-number { font-family: 'Fredoka One', cursive; font-size: 1.8rem; width: 40px; }
+    .qty-label { font-family: 'Fredoka One', cursive; font-size: 1rem; color: #8E24AA; letter-spacing: 1px; }
+
+    /* Modal / Menú */
+    .menu-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(18, 3, 38, 0.95); z-index: 200; overflow-y: auto; padding: 20px 15px 80px; }
+    .menu-modal.active { display: block; }
+    .close-modal { position: absolute; top: 15px; right: 20px; font-size: 2rem; color: #FFF; cursor: pointer; font-family: 'Fredoka One', cursive; }
+
+    .modal-card { background: #20003B; border: 2px solid #FF00A0; border-radius: 20px; padding: 18px; margin: 15px auto; max-width: 500px; color: #FFF; text-align: center; box-shadow: 0 0 15px rgba(255,0,160,0.4); }
+    .modal-title { font-family: 'Fredoka One', cursive; font-size: 1.3rem; color: #00FFCC; margin-bottom: 10px; }
+    
+    /* Juego: La Caja Misteriosa */
+    .mystery-boxes-container { display: flex; justify-content: center; gap: 10px; margin: 12px 0; }
+    .mystery-box { background: linear-gradient(135deg, #FFD700, #FFA500); border: 3px solid #4A154B; border-radius: 12px; width: 85px; height: 95px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+    .mystery-box:hover { transform: translateY(-4px); box-shadow: 0 6px 15px rgba(255,215,0,0.4); }
+    .mystery-box.opened { background: #FFF9C4; border-color: #C2185B; cursor: default; transform: none; opacity: 0.9; }
+    .mystery-icon { font-size: 2.2rem; }
+    .mystery-label { font-family: 'Fredoka One', cursive; font-size: 0.75rem; color: #4A154B; margin-top: 4px; }
+    
+    .mystery-result-box { margin-top: 10px; padding: 8px; background: #3B0066; border: 2px dashed #00FFCC; border-radius: 10px; font-family: 'Fredoka One', cursive; color: #FFD700; font-size: 0.95rem; display: none; }
+
+    /* Grid de Pepitas */
+    .pepitas-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 15px; max-height: 320px; overflow-y: auto; padding: 10px 5px; }
+    .pepita-card { aspect-ratio: 1; perspective: 1000px; cursor: pointer; }
+    .pepita-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.6s; transform-style: preserve-3d; }
+    .pepita-card.flipped .pepita-inner { transform: rotateY(180deg); }
+    
+    .pepita-front, .pepita-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 4px solid #4A154B; box-shadow: 4px 5px 0px #4A154B; }
+    .pepita-front { background: #FCE4EC; font-size: 1.8rem; }
+    .pepita-back { background: #FFF; color: #8E24AA; font-family: 'Fredoka One', cursive; font-size: 0.8rem; transform: rotateY(180deg); padding: 6px; word-break: break-word; line-height: 1.1; }
+
+    /* Nequi Interactivo */
+    .nequi-box { background: linear-gradient(135deg, #1D0047, #3B0066); border: 2px dashed #00FFCC; border-radius: 15px; padding: 12px; margin: 15px 0; cursor: pointer; transition: all 0.2s; }
+    .nequi-box.flash { background: #00FFCC !important; border-color: #FFF !important; transform: scale(1.02); }
+    .nequi-box.flash .nequi-title, .nequi-box.flash .nequi-number, .nequi-box.flash .copy-toast { color: #1D0047 !important; }
+    .nequi-title { font-family: 'Fredoka One', cursive; font-size: 1.2rem; color: #00FFCC; letter-spacing: 1px; }
+    .nequi-number { font-family: 'Fredoka One', cursive; font-size: 1.8rem; color: #FFF; margin-top: 2px; }
+    .copy-toast { font-size: 0.75rem; color: #FFD700; margin-top: 4px; font-weight: bold; }
+
+    /* Ruleta */
+    .wheel-container { position: relative; width: 180px; height: 180px; margin: 10px auto; }
+    .wheel-pointer { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 18px solid #FFD700; z-index: 10; filter: drop-shadow(0px 2px 3px rgba(0,0,0,0.5)); }
+    .wheel-box { width: 100%; height: 100%; border-radius: 50%; border: 4px solid #FFD700; position: relative; overflow: hidden; transition: transform 4s cubic-bezier(0.15, 0.99, 0.18, 0.99); }
+    #wheelCanvas { width: 100%; height: 100%; }
+    .btn-spin { background: #FF00A0; color: #FFF; border: none; font-family: 'Fredoka One', cursive; padding: 10px 20px; border-radius: 20px; cursor: pointer; margin-top: 10px; }
+    .btn-spin:disabled { background: #666; cursor: not-allowed; opacity: 0.7; }
+
+    /* Formulario */
+    .form-group { text-align: left; margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.85rem; color: #FFD700; margin-bottom: 4px; font-weight: bold; }
+    .input-field, .select-field, textarea.input-field { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #FF00A0; background: #120326; color: #FFF; font-family: 'Quicksand', sans-serif; }
+    .input-field.input-error { border: 2px solid #FF0055 !important; animation: shake 0.3s ease-in-out; }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 25%, 75% { transform: translateX(-5px); } 50% { transform: translateX(5px); } }
+
+    .btn-whatsapp { width: 100%; background: #25D366; color: #FFF; border: none; padding: 12px; font-family: 'Fredoka One', cursive; font-size: 1.1rem; border-radius: 15px; cursor: pointer; margin-top: 10px; }
+
+    /* Barra Inferior */
+    .bottom-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: #FFF; border-top: 3px solid #4A154B; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; z-index: 90; }
+    .bottom-total { font-family: 'Fredoka One', cursive; font-size: 1.5rem; color: #4A154B; }
+    .shipping-note { font-size: 0.65rem; color: #8E24AA; font-weight: bold; }
+    .btn-action-main { background: #E91E63; color: #FFF; border: none; font-family: 'Fredoka One', cursive; padding: 12px 25px; font-size: 1.1rem; border-radius: 25px; cursor: pointer; box-shadow: 3px 3px 0px #4A154B; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="top-header">
+    <a href="#" class="brand-logo">DulceSuerte</a>
+    <button class="btn-menu-trigger" onclick="toggleMenu()">☰ Menú</button>
+  </div>
+
+  <!-- Vista Principal -->
+  <div class="main-container">
+    <div class="capy-hero" onclick="changeCapyPhrase()" title="¡Haz clic para ver una frase!">
+      <div class="capy-wrapper">
+        <div class="capy-ear left"></div><div class="capy-ear right"></div>
+        <div class="capy-head">
+          <div class="capy-eye left"></div><div class="capy-eye right"></div>
+          <div class="capy-snout"><div class="capy-nose"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="capy-speech" id="capySpeech">
+      ¡Haz clic sobre capi para ver una frase! 🐾
+    </div>
+
+    <div class="subtitle-pida">PIDA LA SUYA</div>
+    <!-- Trébol dorado sobre la última 'a' -->
+    <h1 class="main-title">La Cucharad<span class="title-clover">🍀</span>a</h1>
+    <div class="price-tag" id="mainPriceTag">$30.000</div>
+
+    <p class="description-text">Una cucharada repleta de dulces colombianos surtidos.<br>¡Probá tu suerte y te llevás el mejor antojo!</p>
+
+    <div class="badges-wrapper">
+      <div class="badge-item">~26 pepas</div>
+      <div class="badge-item">Juega tu suerte</div>
+    </div>
+
+    <div class="qty-selector">
+      <button class="btn-qty" onclick="updateQty(-1)">-</button>
+      <span class="qty-number" id="qtyText">1</span>
+      <button class="btn-qty" onclick="updateQty(1)">+</button>
+      <span class="qty-label">CUCHARADAS</span>
+    </div>
+  </div>
+
+  <!-- Modal / Menú Desplegable -->
+  <div class="menu-modal" id="menuModal">
+    <span class="close-modal" onclick="toggleMenu()">✕</span>
+    
+    <!-- Caja Misteriosa Sorpresa (Se desbloquea con 2 o más cucharadas) -->
+    <div class="modal-card" id="mysteryBoxCard" style="display: none;">
+      <div class="modal-title">🎁 ¡Caja Misteriosa Sorpresa!</div>
+      <p style="font-size: 0.8rem; color: #FFD700; margin-bottom: 8px;">¡Desbloqueado! Elige una sola caja (¡solo se puede jugar una vez!).</p>
+      
+      <div class="mystery-boxes-container" id="boxesContainer">
+        <div class="mystery-box" onclick="openMysteryBox(0)">
+          <div class="mystery-icon">🎁</div>
+          <div class="mystery-label">Caja 1</div>
+        </div>
+        <div class="mystery-box" onclick="openMysteryBox(1)">
+          <div class="mystery-icon">🎁</div>
+          <div class="mystery-label">Caja 2</div>
+        </div>
+        <div class="mystery-box" onclick="openMysteryBox(2)">
+          <div class="mystery-icon">🎁</div>
+          <div class="mystery-label">Caja 3</div>
+        </div>
+      </div>
+      
+      <div class="mystery-result-box" id="mysteryResultText"></div>
+    </div>
+
+    <!-- Fichas Interactivas (Revelador de dulces sin restricción de uso único) -->
+    <div class="modal-card">
+      <div class="modal-title">🔮 Destapa para Revelar Dulces</div>
+      <p style="font-size: 0.85rem; color: #FFD700; margin-bottom: 8px;">¡Toca las fichas para interactuar y descubrir los dulces que te esperan!</p>
+      <div class="pepitas-grid" id="pepitasGrid"></div>
+    </div>
+
+    <!-- Ruleta -->
+    <div class="modal-card">
+      <div class="modal-title">🎡 Ruleta de Descuentos</div>
+      <div class="wheel-container">
+        <div class="wheel-pointer"></div>
+        <div class="wheel-box" id="wheelBox"><canvas id="wheelCanvas" width="180" height="180"></canvas></div>
+      </div>
+      <button class="btn-spin" id="spinBtn" onclick="spinWheel()">GIRAR RULETA</button>
+      <div style="margin-top:8px; font-family:'Fredoka One'; color:#FFD700;" id="prizeResult">¡Prueba tu suerte una sola vez!</div>
+    </div>
+
+    <!-- Formulario de Pedido -->
+    <div class="modal-card">
+      <div class="modal-title">🛒 Datos del Pedido</div>
+      
+      <div class="form-group">
+        <label>Nombre del Comprador: *</label>
+        <input type="text" id="buyerName" class="input-field" placeholder="Tu nombre completo">
+      </div>
+
+      <div class="form-group">
+        <label>Ciudad / Municipio: *</label>
+        <input type="text" id="deliveryCity" class="input-field" placeholder="Ej: Medellín, Bogotá, etc.">
+      </div>
+
+      <div class="form-group">
+        <label>Dirección de Envío y Barrio: *</label>
+        <input type="text" id="deliveryAddress" class="input-field" placeholder="Calle/Carrera, Apto, Barrio">
+      </div>
+
+      <div class="form-group">
+        <label>Tipo de Caja:</label>
+        <select id="boxType" class="select-field" onchange="calculateTotal()">
+          <option value="básica">Caja básica Dulcesuerte (Gratis)</option>
+          <option value="especial">Caja especial (+$5.000)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>¿Es para Regalo?:</label>
+        <select id="isGift" class="select-field" onchange="toggleGiftField()">
+          <option value="No">No</option>
+          <option value="Sí">Sí</option>
+        </select>
+      </div>
+
+      <div class="form-group" id="recipientGroup" style="display: none;">
+        <label>Nombre del Destinatario: *</label>
+        <input type="text" id="recipientName" class="input-field" placeholder="Nombre de quien recibe">
+        
+        <label style="margin-top: 10px;">Nota Personalizada (Para la tarjeta):</label>
+        <textarea id="giftMessage" class="input-field" rows="3" placeholder="Escribe un mensaje especial..."></textarea>
+      </div>
+
+      <!-- Nequi Interactivo -->
+      <div class="nequi-box" id="nequiBtn" onclick="copyNequiNumber()">
+        <div class="nequi-title">📲 PAGA POR NEQUI</div>
+        <div class="nequi-number">315 570 9220</div>
+        <div class="copy-toast" id="copyToast">Toca para copiar el número 📋</div>
+      </div>
+
+      <div class="form-group">
+        <label>N° Comprobante / Referencia de Pago: *</label>
+        <input type="text" id="paymentRef" class="input-field" placeholder="Número del comprobante Nequi">
+      </div>
+
+      <button class="btn-whatsapp" onclick="sendOrder()">ENVIAR A WHATSAPP</button>
+    </div>
+  </div>
+
+  <!-- Barra Inferior -->
+  <div class="bottom-bar">
+    <div>
+      <div style="font-size: 0.75rem; color: #666; font-weight: bold;">TOTAL:</div>
+      <div class="bottom-total" id="barTotal">$30.000</div>
+      <div class="shipping-note">+ Envío a acordar</div>
+    </div>
+    <button class="btn-action-main" onclick="toggleMenu()">COMPRAR / JUGAR</button>
+  </div>
+
+  <script>
+    let qty = 1;
+    const pricePerUnit = 30000;
+    const orderNumber = 'DS-' + Math.floor(1000 + Math.random() * 9000);
+    let wonPrize = "Sin premio";
+    let mysteryPrizeWon = "No ganado / Sigue intentando";
+    let winningBoxIndex = 0; 
+    let isBoxOpened = false;
+    let currentRotation = 0;
+
+    // Frases actualizadas con flores 🌼 y sin la palabra "parce"
+    const capyPhrases = [
+      "El que no arriesga un tarro, no conoce el sabor de un buen dulce tradicional. ¡Pida su cuchara y a comer se dijo! 🤎",
+      "¡Sáquese una joya de los dulces de la tierrita con una sola cucharada! 🌼",
+      "¡Pon tu suerte en mis manos! 🐾",
+      "Dime cuántas cucharadas quieres 🥄",
+      "¡No se quede sin tentar al destino! 🍀",
+      "¿Listo para arriesgarse? 🌼",
+      "A ver, pues, ¿cuántas cucharadas va a llevar? 🍬",
+      "Oís, vos solo tiráte las cucharadas que querás 😎",
+      "Llevate el dulce más chusco. ¡Vení pues y probá tu suerte! 🍭",
+      "Unita pa que endulce el dia 🥰"
+    ];
+    let phraseIndex = 0;
+    function changeCapyPhrase() {
+      phraseIndex = (phraseIndex + 1) % capyPhrases.length;
+      document.getElementById('capySpeech').innerText = capyPhrases[phraseIndex];
+    }
+
+    function updateQty(delta) {
+      qty = Math.max(1, qty + delta);
+      document.getElementById('qtyText').innerText = qty;
+      calculateTotal();
+      checkMysteryUnlock();
+    }
+
+    function checkMysteryUnlock() {
+      const card = document.getElementById('mysteryBoxCard');
+      if (qty >= 2) {
+        card.style.display = 'block';
+        if (!isBoxOpened) {
+          winningBoxIndex = Math.floor(Math.random() * 3); 
+          const possibleOutcomes = [
+            "Golazo ⚽", 
+            "Tipitin 🌈", 
+            "Gela play yolis 🐚", 
+            "Quipitos ❤️", 
+            "¡Sigue intentando en la próxima! 🍀", 
+            "¡Casi ganas! Suerte para la próxima 🐾"
+          ];
+          mysteryPrizeWon = possibleOutcomes[Math.floor(Math.random() * possibleOutcomes.length)];
+        }
+      } else {
+        card.style.display = 'none';
+      }
+    }
+
+    function openMysteryBox(index) {
+      if (isBoxOpened) return;
+      isBoxOpened = true;
+
+      const boxes = document.querySelectorAll('.mystery-box');
+      const isUserWinning = !mysteryPrizeWon.includes("Sigue intentando") && !mysteryPrizeWon.includes("Casi ganas");
+
+      boxes.forEach((box, i) => {
+        box.classList.add('opened');
+        if (i === index) {
+          if (isUserWinning) {
+            box.innerHTML = `<div class="mystery-icon">🎉</div><div class="mystery-label">¡Ganaste!</div>`;
+          } else {
+            box.innerHTML = `<div class="mystery-icon">💨</div><div class="mystery-label">¡Vacía!</div>`;
+          }
+        } else {
+          if (!isUserWinning && i === winningBoxIndex) {
+            box.innerHTML = `<div class="mystery-icon">⭐</div><div class="mystery-label">¡Era aquí!</div>`;
+          } else {
+            box.innerHTML = `<div class="mystery-icon">🤍</div><div class="mystery-label">Vacía</div>`;
+          }
+        }
+      });
+
+      const resultBox = document.getElementById('mysteryResultText');
+      resultBox.style.display = 'block';
+      
+      if (!isUserWinning) {
+        resultBox.innerHTML = `🤎 ¡A capi le da un poquito de tristeza! <br><span style="color:#FFD700; font-size:1.0rem;">${mysteryPrizeWon} (El premio estaba en la caja ${winningBoxIndex + 1})</span>`;
+      } else {
+        resultBox.innerHTML = `🌼 ¡Capi celebra contigo! Te llevas: <br><span style="color:#FFF; font-size:1.1rem;">${mysteryPrizeWon}</span>`;
+      }
+    }
+
+    function calculateTotal() {
+      const boxCost = document.getElementById('boxType').value === 'especial' ? 5000 : 0;
+      const total = (qty * pricePerUnit) + boxCost;
+      document.getElementById('mainPriceTag').innerText = `$${total.toLocaleString('es-CO')}`;
+      document.getElementById('barTotal').innerText = `$${total.toLocaleString('es-CO')}`;
+      return total;
+    }
+
+    function toggleMenu() {
+      document.getElementById('menuModal').classList.toggle('active');
+    }
+
+    function toggleGiftField() {
+      const isGift = document.getElementById('isGift').value;
+      document.getElementById('recipientGroup').style.display = isGift === 'Sí' ? 'block' : 'none';
+    }
+
+    function copyNequiNumber() {
+      navigator.clipboard.writeText("3155709220");
+      const box = document.getElementById('nequiBtn');
+      const toast = document.getElementById('copyToast');
+      
+      box.classList.add('flash');
+      toast.innerText = "¡Copiado con éxito! ✅";
+      
+      setTimeout(() => {
+        box.classList.remove('flash');
+        toast.innerText = "Toca para copiar el número 📋";
+      }, 2000);
+    }
+
+    const pepitasData = [
+      { dulce: "Piazza", icon: "🧿" }, { dulce: "Golazo", icon: "🙂" },
+      { dulce: "Quipitos", icon: "❤️" }, { dulce: "Maní Moto", icon: "👽" },
+      { dulce: "Barrilete", icon: "🔴" }, { dulce: "Arequipe mini", icon: "👑" },
+      { dulce: "Gela play yolis", icon: "🐚" }, { dulce: "Cocosette mini", icon: "🔮" },
+      { dulce: "Festival", icon: "🏀" }, { dulce: "Chocoramo mini", icon: "🌸" },
+      { dulce: "Bon Bon Bum", icon: "🎲" }, { dulce: "Supercoco", icon: "🎀" },
+      { dulce: "Frunas", icon: "🍬" }, { dulce: "Sparkies", icon: "💎" },
+      { dulce: "Mamut", icon: "🟢" }, { dulce: "Tipitin", icon: "🌈" },
+      { dulce: "Galleta Glasitas", icon: "🔷️" }, { dulce: "Choclitos", icon: "⚡" },
+      { dulce: "Oka loka", icon: "🌙" }, { dulce: "Candyranch", icon: "🟡" },
+      { dulce: "Jet", icon: "⚽️" }, { dulce: "Choc melos", icon: "🔵" },
+      { dulce: "Chao x5", icon: "💜" }, { dulce: "Frunas", icon: "🟣" },
+      { dulce: "Nusitas", icon: "🟠" }, { dulce: "Chokis", icon: "🌼" }
+    ];
+
+    const grid = document.getElementById('pepitasGrid');
+    pepitasData.forEach((item) => {
+      const card = document.createElement('div');
+      card.className = 'pepita-card';
+      // Las fichas ahora permiten voltearse e interactuar libremente sin restricciones
+      card.onclick = () => {
+        card.classList.toggle('flipped');
+      };
+      card.innerHTML = `<div class="pepita-inner"><div class="pepita-front">${item.icon}</div><div class="pepita-back">${item.dulce}</div></div>`;
+      grid.appendChild(card);
+    });
+
+    const wCanvas = document.getElementById('wheelCanvas'); 
+    const wCtx = wCanvas.getContext('2d');
+    const prizes = ["10% OFF", "5% OFF", "10% OFF", "Gira otra vez 🔄", "Vuelve a intentarlo en tu próximo pedido 🍀", "5% OFF"];
+    const colors = ['#FF0077', '#9000FF', '#00E5FF', '#FFD700', '#FF0055', '#00FFCC'];
+
+    function drawWheel() {
+      const slice = (Math.PI * 2) / prizes.length;
+      for (let i = 0; i < prizes.length; i++) {
+        wCtx.beginPath();
+        wCtx.fillStyle = colors[i];
+        wCtx.moveTo(90, 90);
+        wCtx.arc(90, 90, 90, i * slice, (i + 1) * slice);
+        wCtx.fill();
+      }
+    }
+    drawWheel();
+
+    let canSpin = true;
+    function spinWheel() {
+      if (!canSpin) return;
+      canSpin = false;
+      const spinBtn = document.getElementById('spinBtn');
+      spinBtn.disabled = true;
+      
+      const selectedIndex = Math.floor(Math.random() * prizes.length);
+      const sliceDeg = 360 / prizes.length;
+      const targetDeg = 360 - (selectedIndex * sliceDeg + sliceDeg / 2);
+      
+      currentRotation += 1440 + targetDeg - (currentRotation % 360);
+      document.getElementById('wheelBox').style.transform = `rotate(${currentRotation}deg)`;
+      
+      setTimeout(() => {
+        const result = prizes[selectedIndex];
+        if (result === "Gira otra vez 🔄") {
+          wonPrize = "Gira otra vez (Usado)";
+          document.getElementById('prizeResult').innerText = "¡Ganaste otro giro! 🔄 Puedes girar de nuevo.";
+          canSpin = true; 
+          spinBtn.disabled = false;
+        } else {
+          wonPrize = result;
+          document.getElementById('prizeResult').innerText = `¡Resultado: ${wonPrize}! (Juego finalizado)`;
+          spinBtn.innerText = "¡JUEGO USADO!";
+        }
+      }, 4000);
+    }
+
+    function sendOrder() {
+      const buyerInput = document.getElementById('buyerName');
+      const cityInput = document.getElementById('deliveryCity');
+      const addressInput = document.getElementById('deliveryAddress');
+      const refInput = document.getElementById('paymentRef');
+      const isGiftSelect = document.getElementById('isGift');
+      const recipientInput = document.getElementById('recipientName');
+      const giftMessageInput = document.getElementById('giftMessage');
+
+      const requiredFields = [
+        { field: buyerInput, val: buyerInput.value.trim() },
+        { field: cityInput, val: cityInput.value.trim() },
+        { field: addressInput, val: addressInput.value.trim() },
+        { field: refInput, val: refInput.value.trim() }
+      ];
+
+      if (isGiftSelect.value === 'Sí') {
+        requiredFields.push({ field: recipientInput, val: recipientInput.value.trim() });
+      }
+
+      let hasError = false;
+      requiredFields.forEach(item => {
+        if (!item.val) {
+          item.field.classList.add('input-error');
+          hasError = true;
+        } else {
+          item.field.classList.remove('input-error');
+        }
+      });
+
+      if (hasError) {
+        alert("Por favor completa los campos marcados con borde rojo.");
+        return;
+      }
+
+      const total = calculateTotal();
+      const boxType = document.getElementById('boxType').value;
+      const boxText = boxType === 'especial' ? 'Caja especial (+$5.000)' : 'Caja básica Dulcesuerte';
+      
+      let wheelText = wonPrize;
+      if (wonPrize.includes("Vuelve a intentarlo") || wonPrize === "Sin premio") {
+        wheelText = "Sin beneficio acumulado";
+      } else {
+        wheelText = `¡Aplica: ${wonPrize}!`;
+      }
+
+      let giftBlock = "";
+      if (isGiftSelect.value === 'Sí') {
+        giftBlock = `\n🎁 *¿Es Regalo?:* Sí\n👤 *Destinatario:* ${recipientInput.value.trim()}\n💌 *Nota Tarjeta:* "${giftMessageInput.value.trim() || '¡Un dulce detalle para ti!'}"`;
+      } else {
+        giftBlock = `\n🎁 *¿Es Regalo?:* No`;
+      }
+
+      let mysteryBlock = "";
+      if (qty >= 2) {
+        mysteryBlock = `\n🎁 *Caja Misteriosa (Resultado):* ${isBoxOpened ? mysteryPrizeWon : 'No abierta'}`;
+      }
+
+      const message = `🌼 *NUEVO PEDIDO DULCESUERTE* 🌼
+🆔 *N° de Pedido:* ${orderNumber}
+👤 *Comprador:* ${buyerInput.value.trim()}
+📍 *Ciudad/Municipio:* ${cityInput.value.trim()}
+🏠 *Dirección/Barrio:* ${addressInput.value.trim()}
+🥄 *Cucharadas:* ${qty} Cucharada(s)${mysteryBlock}
+📦 *Caja Elegida:* ${boxText}${giftBlock}
+🎡 *Ruleta Suerte:* ${wheelText}
+💳 *Comprobante Nequi:* ${refInput.value.trim()}
+💰 *Total Pagado:* $${total.toLocaleString('es-CO')} (+ envío a acordar)
+
+¡Pedido realizado desde la web! Quedo atento a la confirmación de envío. 🎉`;
+
+      window.open(`https://wa.me/573155709220?text=${encodeURIComponent(message)}`, '_blank');
+    }
+  </script>
+</body>
+</html>
